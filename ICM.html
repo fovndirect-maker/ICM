@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ESB · Employee Service Blueprint</title>
+<script>
+  // Ẩn cảnh báo "cdn.tailwindcss.com should not be used in production" (chỉ demo, không ảnh hưởng chức năng)
+  (function () {
+    const originalWarn = console.warn;
+    console.warn = function (...args) {
+      if (typeof args[0] === "string" && args[0].includes("cdn.tailwindcss.com should not be used in production")) {
+        return;
+      }
+      originalWarn.apply(console, args);
+    };
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL,GRAD,opsz@100..700,0..1,-50..200,20..48&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          /* ── Warm Paper Design System (reused from DSB) ── */
+          "on-surface": "#161616",
+          "on-surface-variant": "#737373",
+          "surface": "#FAF9F6",
+          "surface-bright": "#FFFFFF",
+          "surface-dim": "#EBEBEB",
+          "surface-container-lowest": "#FFFFFF",
+          "surface-container-low": "#F5F5F5",
+          "surface-container": "#EDE9E2",
+          "surface-container-high": "#EBF6F3",
+          "surface-container-highest": "#EBEBEB",
+          "outline": "#A3A3A3",
+          "outline-variant": "#D8D3C8",
+          "vnd-primary-50": "#C4E5DF",
+          "vnd-primary-100": "#EBEBEB",
+          "vnd-primary-200": "#DADADA",
+          "vnd-primary-400": "#6B6157",
+          "vnd-primary-500": "#161616",
+          "vnd-primary-700": "#2A2A2A",
+          "vnd-primary-900": "#161616",
+          "vnd-primary-950": "#0D0D0D",
+          "vnd-accent-green": "#16A34A",
+          "vnd-accent-amber": "#3A9487",
+          "vnd-warning": "#C2550A",
+          "vnd-danger": "#DC2626",
+          "vnd-neutral-50": "#FAF9F6",
+          "vnd-neutral-100": "#C4E5DF",
+          "vnd-neutral-950": "#161616",
+          "primary": "#161616",
+          "primary-container": "#EBEBEB",
+          "on-primary": "#FFFFFF",
+          "secondary-container": "#C6EDD8",
+          "on-secondary-fixed-variant": "#14532D",
+          "tertiary-fixed": "#F5DDD0",
+          "tertiary": "#7C4A1E",
+          "on-tertiary-fixed-variant": "#6B3A14",
+          "error-container": "#FEE2E2",
+          "on-error-container": "#991B1B"
+        },
+        borderRadius: {
+          DEFAULT: "0.5rem", sm: "0.25rem", lg: "0.5rem", xl: "0.5rem", "2xl": "0.5rem", "3xl": "0.75rem", full: "9999px"
+        },
+        fontFamily: {
+          sans: ["Inter", "system-ui", "sans-serif"],
+          display: ["Inter", "system-ui", "sans-serif"],
+          mono: ["Inter", "system-ui", "sans-serif"]
+        },
+        boxShadow: {
+          "xs": "0 1px 2px rgba(60, 45, 30, 0.05)",
+          "soft": "0 2px 8px -2px rgba(60, 45, 30, 0.07), 0 6px 18px -8px rgba(60, 45, 30, 0.08)",
+          "lift": "0 10px 30px -12px rgba(60, 45, 30, 0.16), 0 2px 6px rgba(60, 45, 30, 0.05)",
+          "brand": "0 10px 30px -10px rgba(61, 53, 48, 0.30)"
+        }
+      }
+    }
+  };
+</script>
+<style>
+  html, body, #root { height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #F5F5F5;
+    color: #161616;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display { font-family: 'Inter', system-ui, sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; user-select: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #DADADA; border-radius: 99px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .warm-sidebar {
+    background: #FFFFFF;
+    border-radius: 0.75rem;
+    border: 1px solid #EBEBEB;
+    box-shadow: 0 2px 8px -2px rgba(60,45,30,0.07), 0 6px 18px -8px rgba(60,45,30,0.08);
+  }
+  .warm-main {
+    background: #FFFFFF;
+    border-radius: 0.75rem;
+    border: 1px solid #EBEBEB;
+    box-shadow: 0 2px 8px -2px rgba(60,45,30,0.07), 0 6px 18px -8px rgba(60,45,30,0.08);
+  }
+  .no-focus-box:focus, .no-focus-box:focus-visible { outline: none !important; outline-offset: 0 !important; box-shadow: none !important; }
+  *:focus-visible { outline: 2px solid #161616; outline-offset: 2px; border-radius: 6px; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .animate-fade-in { animation: fade-in .25s ease-out both; }
+  @keyframes dash-rotate { to { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// =============== Icon ===============
+function Icon({ name, className = "", filled = false, weight = 400, size = 20, style }) {
+  const fvs = `'FILL' ${filled ? 1 : 0}, 'wght' ${weight}, 'GRAD' 0, 'opsz' 24`;
+  return (
+    <span className={`material-symbols-outlined select-none ${className}`}
+      style={{ fontVariationSettings: fvs, fontSize: size, lineHeight: 1, ...(style || {}) }}>
+      {name}
+    </span>
+  );
+}
+
+function Avatar({ initials, size = 32, tone = "teal" }) {
+  const palette = {
+    teal:  ["#3A9487", "#EBF6F3"],
+    blue:  ["#1B2A4A", "#C4E5DF"],
+    "dashboard-user": ["#2D6457", "#C4E5DF"],
+  };
+  const [fg, bg] = palette[tone] || palette.teal;
+  return (
+    <div className="rounded-full flex items-center justify-center font-display font-bold select-none"
+      style={{ width: size, height: size, background: bg, color: fg, fontSize: size * 0.38 }}>
+      {initials}
+    </div>
+  );
+}
+
+// =============== Shared UI primitives — y nguyên từ DSB gốc ===============
+function Tag({ children, tone = "neutral", size = "sm", icon, onClick, className = "" }) {
+  const tones = {
+    neutral: { bg: "bg-[#F5F5F5]", fg: "text-[#737373]", ring: "ring-[#EBEBEB]" },
+    navy:    { bg: "bg-[#EBF0F7]", fg: "text-[#1B2A4A]", ring: "ring-[#CBD4E8]" },
+    teal:    { bg: "bg-[#EBF6F3]", fg: "text-[#3A9487]", ring: "ring-[#C4E5DF]" },
+    green:   { bg: "bg-[#F0FDF4]", fg: "text-[#16A34A]", ring: "ring-[#BBF7D0]" },
+    gold:    { bg: "bg-[#FBF3E2]", fg: "text-[#BB892A]", ring: "ring-[#F5DFA4]" },
+    amber:   { bg: "bg-[#FBF3E2]", fg: "text-[#BB892A]", ring: "ring-[#F5DFA4]" },
+    red:     { bg: "bg-[#FBE9E8]", fg: "text-[#C0392B]", ring: "ring-[#F5C0BC]" },
+    purple:  { bg: "bg-[#F5F3FF]", fg: "text-[#6D28D9]", ring: "ring-[#DDD6FE]" },
+    dark:    { bg: "bg-[#161616]", fg: "text-white",     ring: "ring-[#333]" },
+  };
+  const sizes = {
+    xs: "text-[10px] px-1.5 h-5 gap-0.5",
+    sm: "text-[12px] px-2 h-6 gap-1",
+    md: "text-[14px] px-2.5 h-7 gap-1.5",
+  };
+  const t = tones[tone] || tones.neutral;
+  const clickCls = onClick ? "cursor-pointer hover:opacity-80 transition-opacity" : "";
+  return (
+    <span onClick={onClick} className={`inline-flex items-center rounded-md font-semibold ring-1 ${t.bg} ${t.fg} ${t.ring} ${sizes[size]} ${clickCls} ${className}`}>
+      {icon && <Icon name={icon} size={size === "md" ? 13 : 11} />}
+      {children}
+    </span>
+  );
+}
+
+function Badge({ children, tone = "neutral", size = "sm", icon, className = "" }) {
+  const tones = {
+    neutral: "bg-[#F5F5F5] text-[#737373]",
+    blue:    "bg-[#C4E5DF] text-[#1B2A4A]",
+    green:   "bg-[#F0FDF4] text-[#16A34A]",
+    teal:    "bg-[#EBF6F3] text-[#3A9487]",
+    amber:   "bg-[#FBF3E2] text-[#BB892A]",
+    dark:    "bg-[#3A9487] text-white",
+    outline: "border border-[#EBEBEB] text-[#737373]",
+  };
+  const sizes = {
+    xs: "text-[10px] px-1.5 h-5 gap-1",
+    sm: "text-[12px] px-2 h-6 gap-1",
+    md: "text-[14px] px-2.5 h-7 gap-1.5",
+  };
+  return (
+    <span className={`inline-flex items-center rounded-full font-semibold tracking-wide ${tones[tone]} ${sizes[size]} ${className}`}>
+      {icon && <Icon name={icon} size={size === "md" ? 14 : 12} />}
+      {children}
+    </span>
+  );
+}
+
+function Button({ children, tone = "primary", size = "md", icon, iconRight, className = "", as: As = "button", ...props }) {
+  const sizes = {
+    xs: "h-7 px-2.5 text-[12px] gap-1.5 rounded-md",
+    sm: "h-8 px-3 text-[14px] gap-1.5 rounded-lg",
+    md: "h-10 px-4 text-sm gap-2 rounded-lg",
+    lg: "h-12 px-5 text-[16px] gap-2 rounded-lg",
+  };
+  const tones = {
+    primary: "bg-[#3A9487] text-white hover:bg-[#2D6457] active:scale-[.98] shadow-xs",
+    dark:    "bg-[#161616] text-white hover:bg-[#2A2A2A] active:scale-[.98]",
+    soft:    "bg-[#EBF6F3] text-[#3A9487] hover:bg-[#C4E5DF]",
+    neutral: "bg-[#F5F5F5] text-[#474747] ring-1 ring-[#EBEBEB] hover:bg-[#EBEBEB]",
+    outline: "bg-white text-[#161616] ring-1 ring-[#DADADA] hover:bg-[#F5F5F5]",
+    ghost:   "text-[#737373] hover:bg-[#F5F5F5]",
+  };
+  return (
+    <As className={`inline-flex items-center font-display font-medium whitespace-nowrap transition-all ${sizes[size]} ${tones[tone]} ${className}`} {...props}>
+      {icon && <Icon name={icon} size={size === "lg" ? 18 : 16} weight={500} />}
+      {children}
+      {iconRight && <Icon name={iconRight} size={size === "lg" ? 18 : 16} weight={500} />}
+    </As>
+  );
+}
+
+function Card({ children, className = "", style, padded = true, hoverable = false }) {
+  const hasBg = className.includes("bg-") || !!style;
+  return (
+    <section style={style} className={`
+      ${hasBg ? "" : "bg-white"}
+      rounded-lg shadow-soft ring-1 ring-[#EBEBEB]/60
+      ${padded ? "p-6" : ""}
+      ${hoverable ? "transition-shadow hover:shadow-lift" : ""}
+      ${className}
+    `}>
+      {children}
+    </section>
+  );
+}
+
+function Tabs({ value, onChange, tabs, dense = false, className = "" }) {
+  return (
+    <div className={`flex items-center gap-1 ${dense ? "" : "border-b border-[#EBEBEB]"} ${className}`}>
+      {tabs.map(t => {
+        const active = t.id === value;
+        return (
+          <button key={t.id} onClick={() => onChange(t.id)}
+            className={`relative inline-flex items-center gap-2 font-display font-medium transition-all
+              ${dense ? "px-3 py-1.5 rounded-md text-[14px]" : "px-4 py-3 text-sm"}
+              ${active ? (dense ? "bg-[#3A9487] text-white" : "text-[#161616]") : (dense ? "text-[#737373] hover:bg-[#F5F5F5]" : "text-[#737373] hover:text-[#161616]")}`}>
+            {t.icon && <Icon name={t.icon} size={16} />}
+            <span>{t.label}</span>
+            {!dense && active && <span className="absolute left-2 right-2 -bottom-px h-0.5 rounded-full bg-[#161616]"></span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Modal({ open, onClose, title, sub, children, footer, size = "md" }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") onClose?.(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  const widths = { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl" };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 animate-fade-in">
+      <div className="absolute inset-0 bg-[#161616]/40 backdrop-blur-sm" onClick={onClose}></div>
+      <div className={`relative z-10 w-full ${widths[size]} bg-white rounded-lg shadow-lift overflow-hidden`}>
+        <div className="flex items-start justify-between gap-6 px-6 py-5 border-b border-[#EBEBEB]">
+          <div>
+            <h2 className="font-display text-[17px] font-bold text-[#161616]">{title}</h2>
+            {sub && <p className="text-[13px] text-[#737373] mt-1">{sub}</p>}
+          </div>
+          <button className="w-8 h-8 rounded-full hover:bg-[#F5F5F5] flex items-center justify-center text-[#737373]" onClick={onClose}>
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+        <div className="px-6 py-5 max-h-[70vh] overflow-y-auto scrollbar-thin">{children}</div>
+        {footer && <div className="px-6 py-4 border-t border-[#EBEBEB] flex items-center justify-end gap-2 bg-[#F5F5F5]">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// Field wrapper — ring nằm trên div bọc ngoài, input/textarea bên trong border-0 (đúng pattern DSB, tránh viền đúp do Tailwind forms plugin)
+function TextField({ value, onChange, placeholder, dense = true, className = "" }) {
+  return (
+    <div className={`${dense ? "h-9" : "h-10"} rounded-lg bg-white ring-1 ring-[#DADADA] focus-within:ring-[#3A9487] transition-all flex items-center px-2.5 ${className}`}>
+      <input value={value} onChange={onChange} placeholder={placeholder}
+        className={`no-focus-box flex-1 min-w-0 bg-transparent border-0 outline-none ${dense ? "text-[12.5px]" : "text-[14px]"} text-[#161616] placeholder:text-[#A3A3A3]`} />
+    </div>
+  );
+}
+
+function TextAreaField({ value, onChange, placeholder, rows = 2, dense = true, className = "" }) {
+  return (
+    <div className={`rounded-lg bg-white ring-1 ring-[#DADADA] focus-within:ring-[#3A9487] transition-all px-2.5 py-1.5 ${className}`}>
+      <textarea value={value} onChange={onChange} placeholder={placeholder} rows={rows}
+        className={`no-focus-box w-full bg-transparent border-0 outline-none ${dense ? "text-[12.5px]" : "text-[14px]"} text-[#161616] placeholder:text-[#A3A3A3] resize-y leading-relaxed`} />
+    </div>
+  );
+}
+
+// =============== Nav config ===============
+// Sidebar y hệt bản gốc DSB: Dashboard riêng ở trên, rồi "4 LA BÀN" gồm dGO (ex-iLead)/dWork/dLink/dAccount, --- , Toolbox, Library
+const SIDEBAR_NAV = [
+  { id: "dgo",       label: "dGO",       icon: "school",        group: "primary" },
+  { id: "dwork",     label: "dWork",     icon: "rocket_launch", group: "primary" },
+  { id: "dlink",     label: "dLink",     icon: "hub",           group: "primary" },
+  { id: "daccount",  label: "dAccount",  icon: "trending_up",   group: "primary" },
+  { id: "toolbox",   label: "Toolbox",   icon: "build",         group: "utility" },
+  { id: "library",   label: "Library",   icon: "menu_book",     group: "utility" },
+];
+
+const NAV_META = {
+  dashboard: { title: "Dashboard", sub: "Tổng quan hằng ngày" },
+  dgo:       { title: "dGO",       sub: "Học gì để giỏi hơn?" },
+  "dgo/job": { title: "dGO",       sub: "Job Track · Career Track · Functional Domain" },
+  "dgo/icm": { title: "dGO",       sub: "Competence Track · Forming → Living → Holding" },
+  dwork:     { title: "dWork",     sub: "Hôm nay làm gì?" },
+  dlink:     { title: "dLink",     sub: "Cần ai để làm tốt hơn?" },
+  daccount:  { title: "dAccount",  sub: "Đang ở đâu, tạo ra gì?" },
+  toolbox:   { title: "Toolbox",   sub: "Công cụ hỗ trợ" },
+  library:   { title: "Library",   sub: "Tài liệu tham khảo" },
+};
+
+const USER = { name: "Hoàng Anh", shortName: "Hoàng Anh", initials: "NA", role: "BMI-3 · Trusted Advisor" };
+
+const ANNOUNCEMENTS = [
+  { id: 1, level: "info", title: "Chào mừng đến với ESB", body: "Hệ thống đang trong giai đoạn dựng khung giao diện.", at: "Vừa xong" },
+  { id: 2, level: "warn", title: "Nội dung đang phát triển", body: "Các màn hình sẽ được cập nhật theo tài liệu yêu cầu tương ứng.", at: "Hôm nay" },
+];
+
+// =============== Level-3 sub-tabs per module (ContextBar) ===============
+// dGO có 2 tab: Job Track và ICM. Các module khác chưa có sub-tab (thêm sau khi có tài liệu).
+const NAV_TREE = {
+  dgo: [
+    { id: "dgo/job", label: "Job Track", icon: "badge" },
+    { id: "dgo/icm", label: "Competence Track", icon: "trending_up" },
+  ],
+};
+
+// =============== Sidebar ===============
+function Sidebar({ activeItem, onNavigate, compact, setCompact }) {
+  const primary = SIDEBAR_NAV.filter(i => i.group === "primary");
+  const utility = SIDEBAR_NAV.filter(i => i.group === "utility");
+
+  const renderItem = (item) => {
+    const active = item.id === activeItem;
+    return (
+      <a key={item.id} href="#" onClick={(e) => { e.preventDefault(); onNavigate(item.id); }}
+        title={compact ? item.label : ""}
+        className={`flex items-center gap-3 rounded-lg transition-all group relative
+          ${compact ? "h-10 justify-center" : "py-2.5 px-3"}
+          ${active ? "bg-[#EBF6F3] text-[#3A9487] font-bold" : "text-[#737373] hover:bg-[#EBF6F3] hover:text-[#3A9487]"}`}>
+        {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#3A9487]"></span>}
+        <span className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center">
+          <Icon name={item.icon} size={18} filled={active} weight={active ? 500 : 400} />
+        </span>
+        {!compact && <span className={`text-[14px] ${active ? "font-bold" : "font-medium"}`}>{item.label}</span>}
+      </a>
+    );
+  };
+
+  return (
+    <aside className={`warm-sidebar flex flex-col h-[calc(100vh-1.5rem)] sticky top-3 z-30 transition-[width] duration-200 overflow-hidden ${compact ? "w-[76px]" : "w-[248px]"}`}>
+      {/* Brand */}
+      <div className={`flex items-center gap-3 px-4 pt-5 pb-5 ${compact ? "justify-center px-2" : ""}`}>
+        <div className="w-8 h-8 bg-[#3A9487] rounded-lg flex items-center justify-center text-white font-display font-bold text-[16px] flex-shrink-0 leading-none select-none">E</div>
+        {!compact && (
+          <div className="min-w-0">
+            <p className="font-display font-bold text-[16px] text-[#161616] leading-none">ESB</p>
+            <p className="text-[12px] text-[#A3A3A3] mt-0.5 truncate leading-none">Employee Service Blueprint</p>
+          </div>
+        )}
+      </div>
+
+      {/* Dashboard shortcut */}
+      {!compact && (
+        <div className="px-3 mb-3">
+          <a href="#" onClick={(e) => { e.preventDefault(); onNavigate("dashboard"); }}
+            className={`relative flex items-center gap-2 w-full h-12 px-3 rounded-lg text-[14px] font-medium transition-all
+              ${activeItem === "dashboard" ? "bg-[#EBF6F3] text-[#3A9487] font-bold" : "text-[#737373] hover:bg-[#EBF6F3] hover:text-[#3A9487]"}`}>
+            {activeItem === "dashboard" && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#3A9487]"></span>}
+            <Icon name="dashboard" size={16} filled={activeItem === "dashboard"} />
+            <span>Dashboard</span>
+          </a>
+        </div>
+      )}
+      {compact && (
+        <div className="px-2 mb-2">
+          <a href="#" onClick={(e) => { e.preventDefault(); onNavigate("dashboard"); }}
+            title="Dashboard"
+            className={`flex items-center justify-center w-full h-12 rounded-lg transition-all
+              ${activeItem === "dashboard" ? "bg-[#EBF6F3] text-[#3A9487]" : "text-[#737373] hover:bg-[#EBF6F3] hover:text-[#3A9487]"}`}>
+            <Icon name="dashboard" size={18} filled={activeItem === "dashboard"} />
+          </a>
+        </div>
+      )}
+
+      {/* 4 La Bàn label */}
+      {!compact && (
+        <p className="px-4 text-[10px] uppercase tracking-[0.14em] font-bold text-[#A3A3A3] mb-1.5">4 La Bàn</p>
+      )}
+
+      <nav className={`flex-1 ${compact ? "px-2" : "px-3"} space-y-0.5 overflow-y-auto scrollbar-hide`}>
+        <div className="space-y-0.5">
+          {primary.map(renderItem)}
+        </div>
+        <div className={`${compact ? "mx-2" : "mx-1"} my-3 h-px bg-[#EBEBEB]`}></div>
+        <div className="space-y-0.5">
+          {utility.map(renderItem)}
+        </div>
+      </nav>
+
+      {/* User card */}
+      {!compact && (
+        <div className="mx-3 mb-3 p-3 rounded-lg bg-[#F5F5F5] ring-1 ring-[#DADADA]">
+          <div className="flex items-center gap-2.5">
+            <Avatar initials={USER.initials} size={32} tone="dashboard-user" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-semibold text-[#161616] truncate">{USER.shortName}</p>
+              <p className="text-[10px] text-[#A3A3A3] truncate">{USER.role}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={`border-t border-[#EBEBEB] ${compact ? "px-2 py-3" : "px-3 py-2.5"} space-y-0.5`}>
+        <button onClick={() => setCompact(!compact)} title={compact ? "Mở rộng" : "Thu gọn"}
+          className={`flex items-center gap-3 rounded-lg transition-all text-[#737373] hover:bg-[#F5F5F5] hover:text-[#3A9487]
+            ${compact ? "w-full h-11 justify-center" : "h-11 px-3 w-full flex items-center"}`}>
+          <Icon name={compact ? "right_panel_open" : "right_panel_close"} size={18} />
+          {!compact && <span className="text-[14px]">Thu gọn</span>}
+        </button>
+        <a href="#" className={`flex items-center gap-3 rounded-lg transition-all text-[#737373] hover:bg-[#F5F5F5]
+          ${compact ? "w-full h-11 justify-center" : "h-11 px-3 flex items-center"}`}>
+          <Icon name="logout" size={18} />
+          {!compact && <span className="text-[14px]">Đăng xuất</span>}
+        </a>
+      </div>
+    </aside>
+  );
+}
+
+// =============== Top bar (y nguyên header từ file gốc DSB) ===============
+// =============== Đóng vai — role simulation (IC / FCM / FD Head) ===============
+const ROLE_USERS = {
+  IC:     { name: "Nguyễn Thị Thắm", roleLabel: "IC · Nguyễn Thị Thắm",     initials: "NT", tone: "blue" },
+  FCM:    { name: "Phạm Thanh Hùng", roleLabel: "FCM · Phạm Thanh Hùng",    initials: "PH", tone: "teal" },
+  FDHead: { name: "Đặng Anh Tuấn",   roleLabel: "FD Head · Đặng Anh Tuấn",  initials: "ĐT", tone: "dashboard-user" },
+};
+
+function RoleSwitcher({ role, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [open]);
+
+  const roleOptions = [
+    { id: "IC", label: "IC", sub: ROLE_USERS.IC.name },
+    { id: "FCM", label: "FCM", sub: ROLE_USERS.FCM.name },
+    { id: "FDHead", label: "FD Head", sub: ROLE_USERS.FDHead.name },
+  ];
+  const current = roleOptions.find(r => r.id === role);
+
+  return (
+    <div className="hidden md:flex items-center gap-2 shrink-0 relative" ref={ref}>
+      <span className="text-[11.5px] font-bold text-[#737373] whitespace-nowrap">Đóng vai:</span>
+      <button onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-2 pl-3 pr-2 h-8 rounded-lg text-[12.5px] font-semibold transition-all bg-[#EBF6F3] text-[#3A9487] ring-1 ring-[#3A9487]/30 hover:bg-[#DCEFEA] min-w-[190px] justify-between">
+        <span className="truncate">{current.label}: {current.sub}</span>
+        <Icon name={open ? "expand_less" : "expand_more"} size={16} className="text-[#3A9487]/60 shrink-0" />
+      </button>
+
+      {open && (
+        <div className="absolute z-40 top-full right-0 mt-2 w-[220px] bg-white rounded-xl shadow-lift ring-1 ring-[#DADADA] py-1 animate-fade-in">
+          {roleOptions.map(r => {
+            const isSel = r.id === role;
+            return (
+              <button key={r.id} onClick={() => { onChange(r.id); setOpen(false); }}
+                className={`w-full flex items-center justify-between gap-2.5 px-4 py-2.5 text-[13px] text-left transition-colors
+                  ${isSel ? "bg-[#EBF6F3] text-[#3A9487] font-semibold" : "text-[#2A2A2A] hover:bg-[#F5F5F5]"}`}>
+                <span>{r.label}: {r.sub}</span>
+                {isSel && <Icon name="check" size={15} className="text-[#3A9487] shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TopBar({ compact, setCompact, route, subroute, role, onRoleChange }) {
+  const [notifOpen, setNotifOpen] = useState(false);
+  useEffect(() => {
+    const h = (e) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        document.getElementById("global-search")?.focus();
+      }
+    };
+    document.addEventListener("keydown", h);
+    return () => document.removeEventListener("keydown", h);
+  }, []);
+
+  return (
+    <div className="shrink-0 border-b border-[#EBEBEB]">
+      <div className="flex items-center gap-3 w-full px-4 h-12">
+        {/* Mobile menu */}
+        <button className="md:hidden w-8 h-8 rounded-lg hover:bg-[#F5F5F5] text-[#737373] flex items-center justify-center shrink-0"
+          onClick={() => setCompact(!compact)}>
+          <Icon name="menu" size={18} />
+        </button>
+
+        {/* Global search */}
+        <label className="flex items-center gap-2 h-8 flex-1 max-w-[400px] rounded-lg bg-[#F5F5F5] ring-1 ring-[#DADADA] focus-within:ring-1 focus-within:ring-[#3A9487] focus-within:bg-white px-3 transition-all cursor-text">
+          <Icon name="search" size={16} className="text-[#3A9487] shrink-0" />
+          <input id="global-search" type="text"
+            placeholder="Tìm kiếm… (⌘K)"
+            className="no-focus-box flex-1 min-w-0 bg-transparent text-[14px] text-[#161616] border-0 outline-none placeholder:text-[#A3A3A3] leading-none" />
+        </label>
+
+        <div className="flex-1" />
+
+        {/* Đóng vai — role simulation */}
+        <RoleSwitcher role={role} onChange={onRoleChange} />
+
+        {/* Actions */}
+        <div className="flex items-center gap-1 shrink-0">
+          {/* Notifications */}
+          <div className="relative">
+            <button onClick={() => setNotifOpen(o => !o)}
+              className={`relative text-[#737373] hover:text-[#161616] transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#F5F5F5]`}>
+              <Icon name="notifications" size={20} filled={notifOpen} />
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-red-500 rounded-full ring-2 ring-white"></span>
+            </button>
+            {notifOpen && (
+              <div className="absolute right-0 top-10 w-[340px] bg-white rounded-lg shadow-lift ring-1 ring-[#DADADA] overflow-hidden animate-fade-in z-30">
+                <div className="px-4 py-3 border-b border-[#EBEBEB] flex items-center justify-between">
+                  <p className="font-display font-semibold text-[14px] text-[#161616]">Thông báo</p>
+                  <button className="text-[12px] font-medium text-[#737373] hover:text-[#161616] hover:underline">Đọc hết</button>
+                </div>
+                <ul className="max-h-[380px] overflow-y-auto scrollbar-thin divide-y divide-[#EBEBEB]/60">
+                  {ANNOUNCEMENTS.map(a => (
+                    <li key={a.id} className="px-4 py-3 hover:bg-[#F5F5F5] flex gap-3 cursor-pointer">
+                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+                        ${a.level === "warn" ? "bg-[#EBF6F3] text-[#3A9487]" : "bg-[#C4E5DF] text-[#161616]"}`}>
+                        <Icon name={a.level === "warn" ? "warning" : "campaign"} size={15} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold text-[#161616]">{a.title}</p>
+                        <p className="text-[12px] text-[#737373] mt-0.5">{a.body}</p>
+                        <p className="text-[10px] text-[#A3A3A3] mt-1 font-mono">{a.at}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Avatar — đổi theo vai đang đóng */}
+          <button className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center ring-2 ring-[#DADADA] hover:ring-[#DADADA] transition-all" title={ROLE_USERS[role].roleLabel}>
+            <Avatar initials={ROLE_USERS[role].initials} size={32} tone={ROLE_USERS[role].tone} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =============== Context bar — module sub-tabs, underline style (y hệt file gốc) ===============
+function ContextBar({ modules, subroute, onNavigate }) {
+  if (!modules || modules.length === 0) return null;
+  return (
+    <div className="border-b border-[#EBEBEB] bg-white shrink-0">
+      <nav className="flex items-center overflow-x-auto scrollbar-hide px-4">
+        {modules.map((m) => {
+          const isActive = m.id === subroute;
+          return (
+            <a key={m.id} href="#"
+              onClick={(e) => { e.preventDefault(); onNavigate(m.id); }}
+              className={`relative inline-flex items-center gap-2 px-4 h-11 text-[14px] font-medium whitespace-nowrap transition-colors border-b-2
+                ${isActive
+                  ? "text-[#3A9487] font-semibold border-[#3A9487]"
+                  : "text-[#737373] border-transparent hover:text-[#3A9487] hover:border-[#C4E5DF]"}`}>
+              <Icon name={m.icon} size={15} filled={isActive} />
+              <span>{m.label}</span>
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+// =============== ICM — SC & DC theo Job Track ===============
+const JOB_TRACKS = [
+  { id: "fs1", label: "FS 1 · PM", sub: "Product Management" },
+  { id: "fs2", label: "FS 2 · CE", sub: "Client Engineering" },
+];
+
+const TYPE_STYLES = {
+  Functional: { tag: "bg-[#EAF2FF] text-[#1B2A4A]", dot: "#1B2A4A" },
+  Leadership: { tag: "bg-[#F3E9F6] text-[#7A4F8F]", dot: "#7A4F8F" },
+  Digital:    { tag: "bg-[#EBF6F3] text-[#3A9487]", dot: "#3A9487" },
+  Behavior:   { tag: "bg-[#F5DDD0] text-[#7C4A1E]", dot: "#7C4A1E" },
+};
+
+const ICM_SEED = {
+  fs1: {
+    fix: [
+      { name: "Product Discovery", sub: "Jobs-to-be-done · Design Sprint", type: "Functional", cert: "Pragmatic PM Cert", ev: "Đã tổ chức 3 buổi Design Sprint cho đội nhóm Vùng Vàng.", self: 4, sm: 4, rated: true },
+      { name: "Customer Research", sub: "Interview · Survey", type: "Functional", cert: "UX Specialist Cert", ev: "Phỏng vấn sâu 12 khách hàng trực tiếp để xây dựng persona.", self: 4, sm: 3, rated: true },
+      { name: "Data Analysis", sub: "Product analytics", type: "Functional", cert: "Google Data Analytics", ev: "Thiết lập phễu chuyển đổi giúp phát hiện điểm nghẽn tại bước thanh toán.", self: 3, sm: 4, rated: true },
+      { name: "Business Acumen", sub: "Unit economics · P&L", type: "Functional", cert: "MBA Foundation", ev: "Xây dựng mô hình doanh thu và P&L giả định cho tính năng mới.", self: 3, sm: 4, rated: true },
+      { name: "Strategic Thinking", sub: "OKR · North Star", type: "Functional", cert: "OKR Master Certificate", ev: "Đề xuất chỉ số North Star Metric mới cho toàn chuỗi BEP.", self: 4, sm: 5, rated: true },
+      { name: "Communication", sub: "PRD · Stakeholder", type: "Functional", cert: "Professional Communication", ev: "Viết tài liệu PRD hoàn chỉnh, rõ ràng, được 100% dev thống nhất.", self: 4, sm: 4, rated: true },
+      { name: "People Management", sub: "Mentoring · Coaching · Feedback", type: "Leadership", cert: "Agile Leader Cert", ev: "Hỗ trợ và định hướng phát triển nghề nghiệp thành công cho 2 bạn junior.", self: 3, sm: 4, rated: true },
+      { name: "Stakeholder Alignment", sub: "Negotiation · Strategy Collaboration", type: "Leadership", cert: "Scrum Product Owner", ev: "Đàm phán và giải quyết thành công chồng chéo tài nguyên giữa Dev và BA.", self: 4, sm: 4, rated: true },
+      { name: "Risk Management", sub: "Rủi ro sản phẩm · Kế hoạch dự phòng", type: "Functional", cert: "PMP Foundation", ev: "Lập ma trận rủi ro cho dự án ra mắt cổng thanh toán IPP.", self: 3, sm: 3, rated: true },
+      { name: "Financial Modeling", sub: "Forecast · Budget", type: "Functional", cert: "Corporate Finance Cert", ev: "Xây dựng mô hình dự phóng doanh thu 3 năm cho line sản phẩm mới.", self: 3, sm: 4, rated: true },
+      { name: "Market Research", sub: "Competitive analysis · TAM/SAM/SOM", type: "Functional", cert: "Market Research Society Cert", ev: "Phân tích 5 đối thủ cạnh tranh chính và đề xuất định vị sản phẩm.", self: 4, sm: 4, rated: true },
+      { name: "Roadmap Planning", sub: "Prioritization framework · RICE", type: "Functional", cert: "Product Roadmap Cert", ev: "Xây dựng roadmap quý theo khung RICE, thống nhất với 3 team liên quan.", self: 4, sm: 5, rated: true },
+      { name: "Conflict Resolution", sub: "Hoà giải · Đàm phán nội bộ", type: "Leadership", cert: "Mediation Skills Cert", ev: "Giải quyết bất đồng giữa 2 trưởng nhóm về ưu tiên tính năng.", self: 3, sm: 4, rated: true },
+      { name: "Team Development", sub: "Coaching · Career pathing", type: "Leadership", cert: "ICF Coaching Cert", ev: "Xây dựng lộ trình phát triển cá nhân cho 4 thành viên trong team.", self: 4, sm: 4, rated: true },
+      { name: "Change Management", sub: "Quản trị thay đổi · Adoption", type: "Leadership", cert: "Prosci Change Practitioner", ev: "Dẫn dắt team chuyển đổi quy trình Agile mới, đạt 90% adoption sau 1 tháng.", self: 3, sm: 3, rated: true },
+    ],
+    addon: [
+      { name: "AI Prompting", sub: "LLM workflow · Custom GPTs", type: "Digital", cert: "Google AI Essentials", ev: "Dựng prompt template hỗ trợ BA tự sinh tài liệu user story.", self: 4, sm: 4, rated: true },
+      { name: "No-code Prototyping", sub: "Figma · Webflow rapid build", type: "Digital", cert: "Figma Professional", ev: "Thiết kế mockups và clickable prototype tốc độ cao cho dLink.", self: 4, sm: 5, rated: true },
+      { name: "Adaptability", sub: "Học cái mới nhanh · Linh hoạt", type: "Behavior", cert: "Agile Mindset Cert", ev: "Nắm vững và chuyển giao công nghệ mới cho team chỉ trong 1 tuần.", self: 4, sm: 4, rated: true },
+      { name: "Problem Solving", sub: "Tư duy giải quyết vấn đề phức tạp", type: "Behavior", cert: "Lean Six Sigma Belt", ev: "Phân tích nguyên nhân gốc rễ sự cố thất thoát dữ liệu Vùng Vàng.", self: 4, sm: 4, rated: true },
+    ],
+    dc: [
+      { name: "Product Discovery, Prioritization & PRD", ev: "Dựng luồng nghiệp vụ chi tiết và hoàn thiện PRD cho cổng thanh toán IPP.", self: 4, rated: true },
+      { name: "Feature Launch & Post-launch Iteration", ev: "Tổ chức triển khai và tối ưu các chỉ số chuyển đổi sau ra mắt cổng IPP.", self: 4, rated: true },
+      { name: "Cross-team Dependency & Status Mgmt", ev: "Quản lý phụ thuộc chặt chẽ và phối hợp nhịp nhàng giữa team Core và Front.", self: 4, rated: true },
+    ],
+  },
+  fs2: { fix: [], addon: [], dc: [] },
+};
+
+function cloneICM(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+const SC_TYPE_TAG = { Functional: "navy", Leadership: "purple", Digital: "teal", Behavior: "gold" };
+
+function ICMTableShell({ title, sub, headers, children, footer }) {
+  return (
+    <div className="rounded-xl ring-1 ring-[#DADADA] shadow-soft overflow-hidden mb-5">
+      <div className="flex items-center gap-2 px-4 py-3 bg-[#F5F5F5] border-b border-[#EBEBEB]">
+        <div>
+          <p className="font-display font-bold text-[14px] text-[#161616]">{title}</p>
+          <p className="text-[11px] font-semibold text-[#A3A3A3] mt-0.5">{sub}</p>
+        </div>
+      </div>
+      <div className="overflow-x-auto scrollbar-thin">
+        <table className="w-full border-collapse table-fixed">
+          <thead className="bg-[#F5F5F5] border-b border-[#EBEBEB]">
+            <tr>
+              {headers.map((h, i) => (
+                <th key={i} className={`px-4 py-2.5 text-[12px] font-bold uppercase tracking-wider text-[#474747] whitespace-nowrap ${h.align === "center" ? "text-center" : "text-left"}`} style={{ width: h.width }}>
+                  {h.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{children}</tbody>
+        </table>
+      </div>
+      {footer}
+    </div>
+  );
+}
+
+function SCTable({ title, sub, rows, group, editMode, onField, showAddRow, onAdd, collapsible = false, maxRows = 10 }) {
+  const [expanded, setExpanded] = useState(false);
+  const isCollapsed = collapsible && !editMode && rows.length > maxRows && !expanded;
+  const visibleRows = isCollapsed ? rows.slice(0, maxRows) : rows;
+  const hiddenCount = rows.length - maxRows;
+
+  return (
+    <ICMTableShell
+      title={title} sub={sub}
+      headers={[
+        { label: "Tên SC", width: "34%" },
+        { label: "Loại", width: "16%" },
+        { label: "Chứng chỉ", width: "50%" },
+      ]}
+      footer={<>
+        {collapsible && !editMode && rows.length > maxRows && (
+          <button onClick={() => setExpanded(e => !e)}
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 text-[13px] font-semibold text-[#737373] border-t border-[#EBEBEB] bg-[#FAFAFA] hover:bg-[#F5F5F5] hover:text-[#161616] transition-colors">
+            <Icon name={expanded ? "expand_less" : "expand_more"} size={15} />
+            {expanded ? "Rút gọn" : `Xem thêm ${hiddenCount} mục`}
+          </button>
+        )}
+        {showAddRow && (
+          <button onClick={onAdd}
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 text-[13px] font-semibold text-[#3A9487] border-t border-dashed border-[#DADADA] bg-[#FAFAFA] hover:bg-[#EBF6F3] transition-colors">
+            <Icon name="add" size={15} /> Thêm Add-on SC
+          </button>
+        )}
+      </>}
+    >
+      {rows.length === 0 && (
+        <tr><td colSpan={3} className="px-4 py-10 text-center text-[#A3A3A3] text-[14px]">Chưa có dữ liệu cho Job Track này.</td></tr>
+      )}
+      {visibleRows.map((r, idx) => (
+        <tr key={idx} className={`border-b border-[#EBEBEB] last:border-b-0 transition-colors hover:bg-[#F5F5F5] ${idx % 2 ? "bg-[#F5F5F5]/30" : "bg-white"}`}>
+          <td className="px-4 py-2.5 align-top text-[14px]">
+            <p className="font-semibold text-[#161616]">{r.name}</p>
+            {r.sub && <p className="text-[12px] text-[#A3A3A3] mt-0.5">{r.sub}</p>}
+          </td>
+          <td className="px-4 py-2.5 align-top">
+            <Tag tone={SC_TYPE_TAG[r.type] || "neutral"} size="xs">{r.type}</Tag>
+          </td>
+          {editMode ? (
+            <td className="px-4 py-2.5 align-top">
+              <TextField value={r.cert || ""} onChange={(e) => onField(group, idx, "cert", e.target.value)} placeholder="Chứng chỉ…" />
+            </td>
+          ) : (
+            <td className="px-4 py-2.5 align-top text-[#737373] text-[12.5px]">{r.cert || "—"}</td>
+
+          )}
+        </tr>
+      ))}
+    </ICMTableShell>
+  );
+}
+
+function DCTable({ rows, editMode, onField }) {
+  return (
+    <ICMTableShell
+      title="DC · Delivery Competence" sub="Sinh tự động từ FC/OC"
+      headers={[
+        { label: "Tên DC", width: "30%" },
+        { label: "Minh chứng kết quả", width: "70%" },
+      ]}
+    >
+      {rows.length === 0 && (
+        <tr><td colSpan={2} className="px-4 py-10 text-center text-[#A3A3A3] text-[14px]">Chưa có DC nào được sinh cho Job Track này.</td></tr>
+      )}
+      {rows.map((r, idx) => (
+        <tr key={idx} className={`border-b border-[#EBEBEB] last:border-b-0 transition-colors hover:bg-[#F5F5F5] ${idx % 2 ? "bg-[#F5F5F5]/30" : "bg-white"}`}>
+          <td className="px-4 py-2.5 align-top font-semibold text-[#161616] text-[14px]">{r.name}</td>
+          {editMode ? (
+            <td className="px-4 py-2.5 align-top">
+              <TextAreaField value={r.ev || ""} onChange={(e) => onField("dc", idx, "ev", e.target.value)} placeholder="Minh chứng kết quả…" rows={2} />
+            </td>
+          ) : (
+            <td className="px-4 py-2.5 align-top text-[#737373] text-[12.5px]">{r.ev || "—"}</td>
+          )}
+        </tr>
+      ))}
+    </ICMTableShell>
+  );
+}
+
+function AddSCModal({ open, onClose, onSave }) {
+  const [form, setForm] = useState({ name: "", sub: "", type: "Functional", cert: "" });
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const submit = () => {
+    if (!form.name.trim()) return;
+    onSave({ ...form });
+    setForm({ name: "", sub: "", type: "Functional", cert: "" });
+  };
+  return (
+    <Modal open={open} onClose={onClose} title="Thêm mới SC" sub="Bổ sung kỹ năng tự khai vào ICM bất cứ lúc nào."
+      footer={<>
+        <Button tone="ghost" onClick={onClose}>Hủy</Button>
+        <Button tone="primary" onClick={submit}>Lưu SC</Button>
+      </>}>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-[11px] uppercase tracking-wider font-bold text-[#737373] mb-1.5">Tên SC <span className="text-red-500">*</span></label>
+          <TextField value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="VD: Data Storytelling, People Management…" dense={false} />
+        </div>
+        <div>
+          <label className="block text-[11px] uppercase tracking-wider font-bold text-[#737373] mb-1.5">Mô tả ngắn</label>
+          <TextField value={form.sub} onChange={(e) => set("sub", e.target.value)} placeholder="VD: Trực quan hóa · kể chuyện bằng số liệu" dense={false} />
+        </div>
+        <div>
+          <label className="block text-[11px] uppercase tracking-wider font-bold text-[#737373] mb-1.5">Loại <span className="text-red-500">*</span></label>
+          <div className="grid grid-cols-2 gap-2">
+            {Object.keys(SC_TYPE_TAG).map(t => (
+              <button key={t} type="button" onClick={() => set("type", t)}
+                className={`text-[13px] font-semibold rounded-lg px-3 py-2 ring-1 transition-colors
+                  ${form.type === t ? "bg-[#EBF6F3] ring-[#3A9487] text-[#3A9487]" : "bg-white ring-[#DADADA] text-[#737373] hover:ring-[#3A9487]"}`}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="block text-[11px] uppercase tracking-wider font-bold text-[#737373] mb-1.5">Minh chứng - chứng chỉ</label>
+          <TextField value={form.cert} onChange={(e) => set("cert", e.target.value)} placeholder="VD: Google AI Essentials, PMI, Agile Cert…" dense={false} />
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Job Track switch — đúng style NavDropdown của DSB (pill bg-[#EBF6F3] ring teal khi active), bỏ icon
+function JobTrackSwitch({ value, onChange, tracks }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      {tracks.map(t => {
+        const active = t.id === value;
+        return (
+          <button key={t.id} onClick={() => onChange(t.id)}
+            className={`flex items-center gap-2 px-4 h-8 rounded-lg text-[14px] font-semibold transition-all
+              ${active ? "bg-[#EBF6F3] text-[#3A9487] ring-1 ring-[#3A9487]/30" : "text-[#737373] hover:bg-[#F5F5F5] hover:text-[#3A9487]"}`}>
+            <span>{t.label} · {t.sub}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ICMScreen({ role = "IC" }) {
+  const [jobTrack, setJobTrack] = useState("fs1");
+  const [data, setData] = useState(() => cloneICM(ICM_SEED));
+  const [editMode, setEditMode] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const [addOpen, setAddOpen] = useState(false);
+
+  const current = data[jobTrack];
+
+  const updateField = (group, idx, field, value) => {
+    setData(d => { const next = cloneICM(d); next[jobTrack][group][idx][field] = value; return next; });
+  };
+
+  const startEdit = () => { setDraft(cloneICM(data)); setEditMode(true); };
+  const cancelEdit = () => { if (draft) setData(draft); setEditMode(false); setDraft(null); };
+  const saveEdit = () => { setEditMode(false); setDraft(null); };
+  const addAddon = (item) => {
+    setData(d => { const next = cloneICM(d); next[jobTrack].addon.push(item); return next; });
+    setAddOpen(false);
+  };
+
+  return (
+    <div className="p-6 space-y-5 max-w-[1200px] animate-fade-in">
+      <div className="flex items-start justify-between flex-wrap gap-3">
+        <div>
+          <p className="font-display font-bold text-[20px] text-[#161616]">Competence Track — SC & DC theo Job Track</p>
+          <p className="text-[13px] text-[#737373] mt-1 max-w-[560px]">Mỗi Job Track gắn một Function Specialty. Một người có thể giữ nhiều Job Track — mỗi FS có một bộ ICM riêng.</p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <JobTrackSwitch value={jobTrack} onChange={setJobTrack} tracks={JOB_TRACKS} />
+        <div className="flex items-center gap-2">
+          {editMode ? (
+            <>
+              <Button tone="ghost" size="sm" onClick={cancelEdit}>Hủy</Button>
+              <Button tone="primary" size="sm" onClick={saveEdit}>Lưu</Button>
+            </>
+          ) : (
+            <Button tone="primary" size="sm" onClick={startEdit}>Chỉnh sửa</Button>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <SCTable title="Fix SC" sub="Functional & Leadership" rows={current.fix} group="fix"
+          editMode={editMode} onField={updateField} showAddRow={false} collapsible maxRows={10} />
+
+        <SCTable title="Add-on SC" sub="Digital / Behavior · IC tự khai" rows={current.addon} group="addon"
+          editMode={editMode} onField={updateField} showAddRow={!editMode} onAdd={() => setAddOpen(true)} />
+
+        <DCTable rows={current.dc} editMode={editMode} onField={updateField} />
+      </div>
+
+      <AddSCModal open={addOpen} onClose={() => setAddOpen(false)} onSave={addAddon} />
+    </div>
+  );
+}
+
+// =============== Placeholder content (per tab) ===============
+function ComingSoon({ route, subroute }) {
+  const meta = NAV_META[route] || {};
+  const modules = NAV_TREE[route];
+  const activeModule = modules ? modules.find(m => m.id === subroute) : null;
+  const label = activeModule ? `${meta.title} · ${activeModule.label}` : meta.title;
+  return (
+    <div className="min-h-full flex items-center justify-center p-8 animate-fade-in">
+      <div className="max-w-[420px] text-center">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-[#EBF6F3] flex items-center justify-center mb-5">
+          <Icon name="construction" size={30} className="text-[#3A9487]" />
+        </div>
+        <p className="font-display font-bold text-[20px] text-[#161616] mb-1.5">{label}</p>
+        <p className="text-[14px] text-[#737373] leading-relaxed mb-5">
+          Màn hình <span className="font-semibold text-[#161616]">{label}</span> đang được phát triển.
+          Nội dung chi tiết sẽ được cập nhật theo tài liệu yêu cầu tương ứng.
+        </p>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-[#C4E5DF] text-[#161616]">
+          <Icon name="hourglass_top" size={13} /> Đang phát triển
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// =============== App shell ===============
+function App() {
+  const [route, setRoute] = useState("dashboard");
+  const [subroute, setSubroute] = useState(null);
+  const [compact, setCompact] = useState(false);
+  const [role, setRole] = useState("IC"); // 'IC' | 'FCM' | 'FDHead' — Đóng vai
+
+  const modules = NAV_TREE[route];
+
+  const handleNavigate = (id) => {
+    setRoute(id);
+    const nextModules = NAV_TREE[id];
+    setSubroute(nextModules && nextModules.length ? nextModules[0].id : null);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F5F5] flex gap-3 p-3">
+      <Sidebar activeItem={route} onNavigate={handleNavigate} compact={compact} setCompact={setCompact} />
+      <main className="flex-1 min-w-0 warm-main flex flex-col h-[calc(100vh-1.5rem)] overflow-hidden">
+        <TopBar compact={compact} setCompact={setCompact} route={route} subroute={subroute} role={role} onRoleChange={setRole} />
+        <ContextBar modules={modules} subroute={subroute} onNavigate={setSubroute} />
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin">
+          {subroute === "dgo/icm" ? <ICMScreen role={role} /> : <ComingSoon route={route} subroute={subroute} />}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
